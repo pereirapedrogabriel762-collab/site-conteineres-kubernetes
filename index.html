@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>K8sExperts | Orquestração de Contêineres de Classe Empresarial</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#2d3449",
+                        "on-primary-fixed-variant": "#004e5c",
+                        "on-tertiary-container": "#232d98",
+                        "on-primary": "#003640",
+                        "on-tertiary": "#131e8c",
+                        "on-tertiary-fixed-variant": "#2f3aa3",
+                        "surface": "#0b1326",
+                        "inverse-on-surface": "#283044",
+                        "success-cyan": "#22D3EE",
+                        "surface-tint": "#4cd7f6",
+                        "slate-800": "#1E293B",
+                        "inverse-primary": "#00687a",
+                        "tertiary-fixed-dim": "#bdc2ff",
+                        "primary-container": "#06b6d4",
+                        "on-surface": "#dae2fd",
+                        "surface-container-lowest": "#060e20",
+                        "slate-400": "#94A3B8",
+                        "outline": "#869397",
+                        "slate-50": "#F8FAFC",
+                        "secondary-fixed-dim": "#7bd0ff",
+                        "surface-dim": "#0b1326",
+                        "surface-container": "#171f33",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#00374d",
+                        "primary-fixed": "#acedff",
+                        "on-error-container": "#ffdad6",
+                        "background": "#0b1326",
+                        "secondary": "#7bd0ff",
+                        "error": "#ffb4ab",
+                        "on-error": "#690005",
+                        "surface-container-highest": "#2d3449",
+                        "secondary-container": "#00a6e0",
+                        "on-primary-container": "#00424f",
+                        "warning-amber": "#F59E0B",
+                        "outline-variant": "#3d494c",
+                        "surface-container-low": "#131b2e",
+                        "tertiary-fixed": "#e0e0ff",
+                        "tertiary": "#bdc2ff",
+                        "secondary-fixed": "#c4e7ff",
+                        "surface-bright": "#31394d",
+                        "on-secondary": "#00354a",
+                        "on-secondary-fixed": "#001e2c",
+                        "tertiary-container": "#959fff",
+                        "on-tertiary-fixed": "#000767",
+                        "on-surface-variant": "#bcc9cd",
+                        "on-background": "#dae2fd",
+                        "primary-fixed-dim": "#4cd7f6",
+                        "primary": "#4cd7f6",
+                        "error-rose": "#F43F5E",
+                        "slate-900": "#0F172A",
+                        "inverse-surface": "#dae2fd",
+                        "slate-700": "#334155",
+                        "surface-container-high": "#222a3d",
+                        "on-secondary-fixed-variant": "#004c69",
+                        "on-primary-fixed": "#001f26"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-max": "1280px",
+                        "stack-md": "16px",
+                        "stack-sm": "8px",
+                        "base": "8px",
+                        "stack-lg": "32px",
+                        "gutter": "24px",
+                        "section-gap": "120px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-xl": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["30px", {"lineHeight": "38px", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                        "headline-xl": ["60px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.1) 0%, rgba(11, 19, 38, 0) 70%);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .tech-marquee {
+            display: flex;
+            overflow: hidden;
+            user-select: none;
+            gap: 40px;
+        }
+        .marquee-content {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-around;
+            min-width: 100%;
+            gap: 40px;
+            animation: scroll 40s linear infinite;
+        }
+        @keyframes scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        .reveal-on-scroll.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-surface border-b border-slate-700 dark:border-slate-700 docked full-width top-0 sticky z-50 flat no shadows h-20">
+<nav class="flex justify-between items-center h-full px-gutter w-full max-w-container-max mx-auto">
+<div class="text-headline-md font-headline-md font-bold text-primary dark:text-primary">K8sExperts</div>
+<div class="hidden md:flex items-center gap-stack-lg">
+<a class="text-on-surface dark:text-on-surface hover:text-primary-container dark:hover:text-primary-container transition-colors font-body-md text-body-md" href="#solutions">Solutions</a>
+<a class="text-on-surface dark:text-on-surface hover:text-primary-container dark:hover:text-primary-container transition-colors font-body-md text-body-md" href="#expertise">Expertise</a>
+<a class="text-on-surface dark:text-on-surface hover:text-primary-container dark:hover:text-primary-container transition-colors font-body-md text-body-md" href="#cases">Case Studies</a>
+</div>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded font-headline-md text-body-md font-bold Active: scale-95 transition-transform duration-150">
+                Talk to an Expert
+            </button>
+</nav>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative min-h-[921px] flex items-center overflow-hidden pt-20">
+<div class="absolute inset-0 hero-gradient"></div>
+<div class="max-w-container-max mx-auto px-gutter relative z-10 grid md:grid-cols-2 gap-stack-lg items-center">
+<div class="reveal-on-scroll">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-high border border-slate-700 rounded-full mb-stack-md">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary">NÍVEL EMPRESARIAL</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-white mb-stack-md">
+                        Domine a Orquestração de Contêineres
+                    </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-stack-lg max-w-xl">
+                        Capacitamos empresas de médio e grande porte a escalar aplicações com confiança através da migração para Kubernetes, automação GitOps e observabilidade avançada.
+                    </p>
+<div class="flex flex-col sm:flex-row gap-stack-md items-start sm:items-center">
+<button class="bg-primary text-slate-900 font-headline-md text-body-md px-8 py-4 rounded-lg font-bold hover:brightness-110 transition-all shadow-[0_0_20px_rgba(76,215,246,0.2)]">
+                            Falar com um Especialista DevOps
+                        </button>
+<button class="flex items-center gap-2 text-on-surface hover:text-primary transition-colors font-label-md text-label-md uppercase tracking-wider">
+<span class="material-symbols-outlined">analytics</span>
+                            Agende uma auditoria técnica gratuita.
+                        </button>
+</div>
+<div class="mt-12 flex gap-8">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-primary">40%</span>
+<span class="font-label-sm text-label-sm text-slate-400">Redução de Custos</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-primary">300%</span>
+<span class="font-label-sm text-label-sm text-slate-400">Frequência de Deploy</span>
+</div>
+</div>
+</div>
+<div class="hidden md:block relative reveal-on-scroll" style="transition-delay: 200ms">
+<div class="relative w-full aspect-square bg-slate-800 rounded-xl border border-slate-700 overflow-hidden group">
+<img alt="Kubernetes Infrastructure Visualization" class="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" data-alt="A high-tech digital visualization of a Kubernetes cluster network with glowing cyan nodes and interconnected paths on a dark slate background. The aesthetic is professional, technical, and precise, resembling a futuristic command center interface. The lighting is low-key with sharp cyan accents representing data flow and system stability in a modern enterprise environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDG8PEZQZKwO7aQl5-yblow3kzeklIon3d57XNfPMROpCro5jOCCj8KvQlU2cqqiKuIpff-DKyGv2foK0OyExmS_MPGvyjnbZu4vpB-O6Hh97eWZUBm2-UWXKfcmeW_XZHi7Ep8Nmu4i7EDBV7-v3qUI6NryqA4F0kB81CKBxvXCNA5gxFoAecKGO_gpmvloHDBTsLRfTdyiPGmGURFwJkyvwkYLhT4VHftyAtM1AyBzA9o1Edl_A1B4OPz022aqC3r-5oXSf5dBQpB"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent"></div>
+<div class="absolute bottom-8 left-8 right-8 p-6 bg-surface-container/80 backdrop-blur-md border border-slate-700 rounded-lg">
+<div class="flex items-center gap-4 mb-2">
+<span class="material-symbols-outlined text-primary">shield</span>
+<span class="font-label-md text-label-md">Security Audit: PASS</span>
+</div>
+<div class="h-1 w-full bg-slate-700 rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[94%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Expertise Section -->
+<section class="py-section-gap bg-surface" id="expertise">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="grid md:grid-cols-2 gap-20 items-center">
+<div class="reveal-on-scroll">
+<h2 class="font-headline-lg text-headline-lg text-white mb-stack-lg border-l-4 border-primary pl-6">
+                            Nossa Expertise em Missão Crítica
+                        </h2>
+<div class="space-y-stack-md text-on-surface-variant font-body-md text-body-md">
+<p>Com mais de uma década de experiência na vanguarda da computação em nuvem, nossa equipe de especialistas DevOps e engenheiros de confiabilidade de sites (SRE) entende que o Kubernetes não é apenas uma ferramenta, mas o alicerce da agilidade moderna.</p>
+<p>Dominamos a transição de arquiteturas legadas para microsserviços, garantindo que a migração para Kubernetes seja fluida, segura e orientada a resultados mensuráveis.</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 reveal-on-scroll" style="transition-delay: 200ms">
+<div class="p-6 bg-surface-container border border-slate-700 rounded-lg">
+<span class="material-symbols-outlined text-primary text-3xl mb-4">cloud_sync</span>
+<h4 class="font-headline-md text-headline-md text-white mb-2">SRE</h4>
+<p class="font-label-sm text-label-sm text-slate-400">Confiabilidade total</p>
+</div>
+<div class="p-6 bg-surface-container border border-slate-700 rounded-lg mt-8">
+<span class="material-symbols-outlined text-primary text-3xl mb-4">terminal</span>
+<h4 class="font-headline-md text-headline-md text-white mb-2">GitOps</h4>
+<p class="font-label-sm text-label-sm text-slate-400">Code as Truth</p>
+</div>
+<div class="p-6 bg-surface-container border border-slate-700 rounded-lg">
+<span class="material-symbols-outlined text-primary text-3xl mb-4">query_stats</span>
+<h4 class="font-headline-md text-headline-md text-white mb-2">Observability</h4>
+<p class="font-label-sm text-label-sm text-slate-400">Visibilidade 360</p>
+</div>
+<div class="p-6 bg-surface-container border border-slate-700 rounded-lg mt-8">
+<span class="material-symbols-outlined text-primary text-3xl mb-4">security</span>
+<h4 class="font-headline-md text-headline-md text-white mb-2">DevSecOps</h4>
+<p class="font-label-sm text-label-sm text-slate-400">Shift-left approach</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Solutions Grid -->
+<section class="py-section-gap bg-surface-container-low" id="solutions">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="text-center mb-section-gap reveal-on-scroll">
+<h2 class="font-headline-lg text-headline-lg text-white mb-4">Soluções que Escalam o Seu Negócio</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Modernização, gestão e segurança para ecossistemas de contêineres complexos.</p>
+</div>
+<div class="grid md:grid-cols-4 gap-6 reveal-on-scroll">
+<!-- Service 1 -->
+<div class="p-8 bg-surface-container border border-slate-700 rounded-xl hover:border-primary transition-all group flex flex-col h-full">
+<div class="w-12 h-12 bg-primary/10 rounded flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-slate-900">rocket_launch</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-4">Migração e Modernização</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Análise completa de aplicações monolíticas e estratégias de containerização para migração assistida.</p>
+<a class="font-label-md text-label-md text-primary flex items-center gap-2 group-hover:underline" href="#">Saiba mais <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+<!-- Service 2 -->
+<div class="p-8 bg-surface-container border border-slate-700 rounded-xl hover:border-primary transition-all group flex flex-col h-full">
+<div class="w-12 h-12 bg-primary/10 rounded flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-slate-900">cloud</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-4">Multi-Cloud e Híbridos</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Implementação e gerenciamento de clusters EKS, AKS, GKE ou on-premise com governança centralizada.</p>
+<a class="font-label-md text-label-md text-primary flex items-center gap-2 group-hover:underline" href="#">Saiba mais <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+<!-- Service 3 -->
+<div class="p-8 bg-surface-container border border-slate-700 rounded-xl hover:border-primary transition-all group flex flex-col h-full">
+<div class="w-12 h-12 bg-primary/10 rounded flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-slate-900">visibility</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-4">Observabilidade e SRE</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Pilhas completas com Prometheus e Grafana, fornecendo visibilidade total sobre a saúde do ambiente.</p>
+<a class="font-label-md text-label-md text-primary flex items-center gap-2 group-hover:underline" href="#">Saiba mais <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+<!-- Service 4 -->
+<div class="p-8 bg-surface-container border border-slate-700 rounded-xl hover:border-primary transition-all group flex flex-col h-full">
+<div class="w-12 h-12 bg-primary/10 rounded flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-slate-900">admin_panel_settings</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-4">Segurança e Conformidade</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Auditoria em runtime, varredura de vulnerabilidades e implementação de Gatekeepers de política.</p>
+<a class="font-label-md text-label-md text-primary flex items-center gap-2 group-hover:underline" href="#">Saiba mais <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</div>
+</div>
+</section>
+<!-- Benefits Section -->
+<section class="py-section-gap bg-surface">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="grid md:grid-cols-3 gap-12 reveal-on-scroll">
+<div class="flex items-start gap-4 p-6 border border-slate-700/50 rounded-lg">
+<div class="text-primary font-headline-md text-headline-md">01</div>
+<div>
+<p class="font-body-md text-body-md text-white font-semibold">Redução de 40% nos custos</p>
+<p class="font-label-sm text-label-sm text-slate-400 mt-2">Bin-packing eficiente de contêineres.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-6 border border-slate-700/50 rounded-lg">
+<div class="text-primary font-headline-md text-headline-md">02</div>
+<div>
+<p class="font-body-md text-body-md text-white font-semibold">Aumento de 300% em deploys</p>
+<p class="font-label-sm text-label-sm text-slate-400 mt-2">Automação de CI/CD e GitOps avançado.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-6 border border-slate-700/50 rounded-lg">
+<div class="text-primary font-headline-md text-headline-md">03</div>
+<div>
+<p class="font-body-md text-body-md text-white font-semibold">MTTR reduzido em 60%</p>
+<p class="font-label-sm text-label-sm text-slate-400 mt-2">Orquestração auto-regenerativa inteligente.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-6 border border-slate-700/50 rounded-lg">
+<div class="text-primary font-headline-md text-headline-md">04</div>
+<div>
+<p class="font-body-md text-body-md text-white font-semibold">Padronização via IaC</p>
+<p class="font-label-sm text-label-sm text-slate-400 mt-2">Uso extensivo de Terraform e Ansible.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-6 border border-slate-700/50 rounded-lg">
+<div class="text-primary font-headline-md text-headline-md">05</div>
+<div>
+<p class="font-body-md text-body-md text-white font-semibold">Eliminação de Gargalos</p>
+<p class="font-label-sm text-label-sm text-slate-400 mt-2">Auto-scaling horizontal e vertical.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-6 border border-slate-700/50 rounded-lg">
+<div class="text-primary font-headline-md text-headline-md">06</div>
+<div>
+<p class="font-body-md text-body-md text-white font-semibold">Segurança Drástica</p>
+<p class="font-label-sm text-label-sm text-slate-400 mt-2">Isolamento de rede e políticas RBAC.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Case Study Section -->
+<section class="py-section-gap bg-surface-container" id="cases">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="bg-slate-900 rounded-3xl border border-slate-700 overflow-hidden reveal-on-scroll">
+<div class="grid md:grid-cols-2">
+<div class="p-12 md:p-20">
+<span class="font-label-md text-label-md text-primary tracking-widest uppercase mb-4 block">Case Study de Impacto</span>
+<h2 class="font-headline-lg text-headline-lg text-white mb-stack-lg">Modernização Bancária: Do Legado ao GKE</h2>
+<div class="space-y-stack-lg">
+<div>
+<h4 class="font-label-md text-label-md text-slate-400 mb-2 uppercase">O Desafio</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Instituição financeira sofria com janelas de manutenção de 4 horas e falhas em picos de processamento de pagamentos.</p>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-slate-400 mb-2 uppercase">A Solução</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Implementação de arquitetura GKE com ArgoCD e Terraform, migrando 50 microsserviços em 6 meses.</p>
+</div>
+<div class="grid grid-cols-2 gap-4 pt-4">
+<div class="bg-surface-container-high p-4 rounded border border-slate-700">
+<p class="text-primary font-headline-md text-headline-md">99.99%</p>
+<p class="font-label-sm text-label-sm text-slate-400">Disponibilidade</p>
+</div>
+<div class="bg-surface-container-high p-4 rounded border border-slate-700">
+<p class="text-primary font-headline-md text-headline-md">R$ 1.2M</p>
+<p class="font-label-sm text-label-sm text-slate-400">Economia Anual</p>
+</div>
+</div>
+</div>
+</div>
+<div class="relative min-h-[400px]">
+<img alt="Modernização Bancária Dashboard" class="absolute inset-0 w-full h-full object-cover" data-alt="A sophisticated data dashboard showing server performance metrics and cloud resource allocation charts in deep blues and vibrant cyan. The interface displays clean typography and minimalist data visualizations typical of high-end enterprise software. The lighting is crisp, emphasizing a sense of control, efficiency, and real-time monitoring within a professional corporate setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkYvnJ5Sx8qxa-9jWnN5w28nH9ApN28BSXlNsNK2M2FlbNP-q9c8Oq4QMIbRRZ1fyx5qaE73q5BF9ti6VkPx-RaEKsCPExJ03A8XZO05ZNcFNj_aLElYRW7gvnyPihsAvxPU5huOC7vth_emfcQ_B_0ErmguyNAORwWZXKhDvwvVWFmSO9WS7zhgyeBiLZ5bv3zpfuqLvserpvAnfckr2M_j8hjOc6wH59Jl1R3Ge9VioNUAOxpPqm0va75noX52uBENnFrTPW6vJ4"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Tech Stack Marquee -->
+<section class="py-24 border-y border-slate-700 bg-surface">
+<div class="text-center mb-12">
+<h3 class="font-label-md text-label-md text-slate-400 uppercase tracking-widest">Nossas Tecnologias de Confiança</h3>
+</div>
+<div class="tech-marquee">
+<div class="marquee-content">
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Kubernetes</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Docker</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Terraform</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">AWS EKS</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Azure AKS</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Google GKE</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">ArgoCD</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Prometheus</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Grafana</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Ansible</span>
+</div>
+<!-- Duplicate for seamless loop -->
+<div aria-hidden="true" class="marquee-content">
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Kubernetes</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Docker</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Terraform</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">AWS EKS</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Azure AKS</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Google GKE</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">ArgoCD</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Prometheus</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Grafana</span>
+<span class="font-headline-md text-headline-md text-slate-500 hover:text-primary transition-colors cursor-default">Ansible</span>
+</div>
+</div>
+</section>
+<!-- FAQ Section -->
+<section class="py-section-gap bg-surface">
+<div class="max-w-3xl mx-auto px-gutter reveal-on-scroll">
+<h2 class="font-headline-lg text-headline-lg text-white mb-section-gap text-center">Perguntas Frequentes</h2>
+<div class="space-y-4">
+<details class="group bg-surface-container border border-slate-700 rounded-lg transition-all duration-300 open:ring-1 open:ring-primary">
+<summary class="flex justify-between items-center p-6 cursor-pointer list-none">
+<span class="font-body-md text-body-md text-white font-medium">O Kubernetes é adequado para pequenas empresas?</span>
+<span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-on-surface-variant font-body-md border-t border-slate-700/50">
+                            Embora poderoso, o Kubernetes possui uma curva de aprendizado. Recomendamos para empresas que precisam de alta disponibilidade e escalabilidade, ou que gerenciam múltiplos microsserviços.
+                        </div>
+</details>
+<details class="group bg-surface-container border border-slate-700 rounded-lg transition-all duration-300 open:ring-1 open:ring-primary">
+<summary class="flex justify-between items-center p-6 cursor-pointer list-none">
+<span class="font-body-md text-body-md text-white font-medium">Como garantimos a segurança dos contêineres?</span>
+<span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-on-surface-variant font-body-md border-t border-slate-700/50">
+                            Utilizamos varredura estática de imagens, políticas de rede (Network Policies), segredos criptografados e ferramentas de monitoramento em tempo real para detectar anomalias.
+                        </div>
+</details>
+<details class="group bg-surface-container border border-slate-700 rounded-lg transition-all duration-300 open:ring-1 open:ring-primary">
+<summary class="flex justify-between items-center p-6 cursor-pointer list-none">
+<span class="font-body-md text-body-md text-white font-medium">Qual a diferença entre Docker e Kubernetes?</span>
+<span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-on-surface-variant font-body-md border-t border-slate-700/50">
+                            O Docker é uma tecnologia para criar e rodar contêineres individuais; o Kubernetes é o orquestrador que gerencia milhares de contêineres em um cluster de servidores.
+                        </div>
+</details>
+<details class="group bg-surface-container border border-slate-700 rounded-lg transition-all duration-300 open:ring-1 open:ring-primary">
+<summary class="flex justify-between items-center p-6 cursor-pointer list-none">
+<span class="font-body-md text-body-md text-white font-medium">O que é GitOps e por que usá-lo?</span>
+<span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-on-surface-variant font-body-md border-t border-slate-700/50">
+                            GitOps é uma prática onde o Git é a única fonte de verdade para a infraestrutura. Isso garante auditoria, reversões rápidas e consistência entre ambientes.
+                        </div>
+</details>
+<details class="group bg-surface-container border border-slate-700 rounded-lg transition-all duration-300 open:ring-1 open:ring-primary">
+<summary class="flex justify-between items-center p-6 cursor-pointer list-none">
+<span class="font-body-md text-body-md text-white font-medium">Vocês oferecem suporte para Kubernetes On-premise?</span>
+<span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-on-surface-variant font-body-md border-t border-slate-700/50">
+                            Sim, implementamos distribuições Kubernetes certificadas em data centers privados, garantindo a mesma flexibilidade da nuvem em seu próprio hardware.
+                        </div>
+</details>
+</div>
+</div>
+</section>
+<!-- Final CTA Section -->
+<section class="py-section-gap bg-primary-container relative overflow-hidden">
+<div class="absolute inset-0 bg-slate-900 opacity-90"></div>
+<div class="max-w-container-max mx-auto px-gutter relative z-10 text-center">
+<h2 class="font-headline-xl text-headline-xl text-white mb-stack-lg max-w-4xl mx-auto">
+                    Pronto para levar sua infraestrutura ao próximo nível?
+                </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-stack-lg max-w-2xl mx-auto">
+                    Nossos especialistas estão prontos para desenhar sua jornada de migração para Kubernetes com segurança e performance garantidas.
+                </p>
+<button class="bg-primary text-slate-900 font-headline-md text-body-md px-12 py-5 rounded-lg font-bold hover:scale-105 transition-all shadow-xl">
+                    Falar com um Especialista DevOps
+                </button>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container dark:bg-surface-container border-t border-slate-700 dark:border-slate-700 full-width py-section-gap font-label-md text-label-md font-body-md text-body-md">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-stack-lg px-gutter max-w-container-max mx-auto">
+<div class="col-span-1 md:col-span-2">
+<div class="text-headline-md font-headline-md font-bold text-primary dark:text-primary mb-stack-md">K8sExperts</div>
+<p class="text-on-surface-variant dark:text-on-surface-variant max-w-xs mb-stack-md">
+                    Consultoria especializada em Kubernetes e DevOps para ambientes de missão crítica.
+                </p>
+<p class="text-on-surface-variant dark:text-on-surface-variant">contato@k8sexperts.com.br | +55 (11) 4002-8922</p>
+</div>
+<div>
+<h4 class="text-white font-bold mb-stack-md">Links Úteis</h4>
+<div class="flex flex-col gap-stack-sm">
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary underline transition-all Standard link hover" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary underline transition-all Standard link hover" href="#">Terms of Service</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary underline transition-all Standard link hover" href="#">Security</a>
+</div>
+</div>
+<div>
+<h4 class="text-white font-bold mb-stack-md">Social</h4>
+<div class="flex flex-col gap-stack-sm">
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary underline transition-all Standard link hover" href="#">LinkedIn</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary underline transition-all Standard link hover" href="#">GitHub</a>
+</div>
+</div>
+</div>
+<div class="max-w-container-max mx-auto px-gutter mt-stack-lg pt-stack-lg border-t border-slate-700/30">
+<p class="text-on-surface-variant dark:text-on-surface-variant text-sm">© 2024 K8sExperts. All rights reserved.</p>
+</div>
+</footer>
+<script>
+        // Simple scroll reveal
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body></html>
